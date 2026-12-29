@@ -5,7 +5,7 @@
 [![Ionic 7 | 8+](https://img.shields.io/badge/Ionic-7%20%7C%208+-3880FF?logo=ionic&logoColor=white)](https://ionicframework.com)
 [![Angular 17 | 18 | 19+](https://img.shields.io/badge/Angular-17%20%7C%2018%20%7C%2019+-DD0031?logo=angular&logoColor=white)](https://angular.dev)
 [![TypeScript Strict](https://img.shields.io/badge/TypeScript-Strict-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
-[![Coverage 98%](https://img.shields.io/badge/coverage-98.29%25-brightgreen?logo=vitest&logoColor=white)](https://vitest.dev)
+[![Cobertura mínima de 80%](https://img.shields.io/badge/cobertura_m%C3%ADnima-80%25-brightgreen?logo=vitest&logoColor=white)](https://github.com/andershow09/form-errors/blob/master/vitest.config.mts)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 > Biblioteca Angular moderna para exibição de erros de validação em formulários do **Ionic 7 e 8+**.
@@ -272,7 +272,19 @@ const customMessages: ErrorMessages = {
 | **Diretiva Inline** | ❌ Não suportada | ✅ `[ionFormErrors]` com `errorText` nativo |
 | **Configuração Global** | ❌ Não suportada | ✅ `provideIonFormErrors()` |
 | **Suporte i18n / Funções** | ❌ Apenas strings estáticas | ✅ Strings ou funções dinâmicas |
-| **Cobertura de Testes** | 0% | **98.29% (Vitest)** |
+| **Cobertura de Testes** | 0% | **Mínimo de 80% por métrica (Vitest)** |
+
+---
+
+## Desenvolvimento local
+
+Para executar a suíte neste repositório, use Node.js 22.22.2 ou posterior da série 22, 24.15.0 ou posterior da série 24, ou 26+. Esse requisito se aplica às ferramentas de desenvolvimento. As aplicações que instalam `form-errors` seguem os requisitos das respectivas versões do Angular e do Ionic.
+
+```bash
+npm ci
+npm run test:coverage
+npm run build
+```
 
 ---
 

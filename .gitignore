@@ -19,6 +19,7 @@ Thumbs.db
 
 # Coverage
 coverage/
+.artifacts/
 
 # Angular cache
 .angular/
