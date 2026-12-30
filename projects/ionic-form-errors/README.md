@@ -2,15 +2,15 @@
 
 [![npm version](https://img.shields.io/npm/v/form-errors.svg?color=crimson&logo=npm)](https://www.npmjs.com/package/form-errors)
 [![npm downloads](https://img.shields.io/npm/dm/form-errors.svg?color=blue&logo=npm)](https://www.npmjs.com/package/form-errors)
-[![Ionic 7 | 8+](https://img.shields.io/badge/Ionic-7%20%7C%208+-3880FF?logo=ionic&logoColor=white)](https://ionicframework.com)
-[![Angular 17 | 18 | 19+](https://img.shields.io/badge/Angular-17%20%7C%2018%20%7C%2019+-DD0031?logo=angular&logoColor=white)](https://angular.dev)
+[![Ionic 7 e 8](https://img.shields.io/badge/Ionic-7%20%7C%208-3880FF?logo=ionic&logoColor=white)](https://ionicframework.com)
+[![Angular 21 e 22](https://img.shields.io/badge/Angular-21%20%7C%2022-DD0031?logo=angular&logoColor=white)](https://angular.dev)
 [![TypeScript Strict](https://img.shields.io/badge/TypeScript-Strict-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 [![Cobertura mínima de 80%](https://img.shields.io/badge/cobertura_m%C3%ADnima-80%25-brightgreen?logo=vitest&logoColor=white)](https://github.com/andershow09/form-errors/blob/master/vitest.config.mts)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-> Biblioteca Angular moderna para exibição de erros de validação em formulários do **Ionic 7 e 8+**.
+> Exiba erros de validação de formulários reativos em aplicações com **Ionic 7 ou 8** e **Angular 21.2.28 ou superior da série 21, ou Angular 22**.
 
-**100% Standalone** · **Zero dependências em runtime** · **Suporte a Signals** · **Compatível com NgModule**
+**Standalone** · **Detecção de mudanças sem Zone.js** · **Compatível com NgModule**
 
 > 🏛️ **Precisa de suporte para Ionic 2, 3, 4, 5 ou 6?**  
 > Utilize a versão universal legada [`form-errors@1.1.1`](https://www.npmjs.com/package/form-errors) mantida na branch [`v1-legacy`](https://github.com/andershow09/form-errors/tree/v1-legacy).
@@ -20,7 +20,7 @@
 ## ✨ Recursos
 
 - 🚀 **100% Standalone:** Não requer `NgModule`. Importe e use diretamente em componentes modernos.
-- 🧩 **Compatível com NgModule:** Funciona perfeitamente dentro de módulos clássicos do Angular 17+.
+- 🧩 **Compatível com NgModule:** Importe o componente e a diretiva diretamente em um módulo Angular.
 - 🎨 **Integração Visual com Ionic:** Respeita as CSS Custom Properties (`--ion-color-danger`) e a API nativa `errorText`.
 - 📦 **Duas Formas de Uso:**
   1. `<ion-form-errors>`: Componente visual com ícone SVG nativo e animação fluida.
@@ -35,7 +35,8 @@
 
 | Versão da Lib | Ecossistema Alvo | Versão do Ionic | Versão do Angular |
 |---|---|---|---|
-| **`form-errors@2.x`** (Esta) | **Moderno** | **Ionic 7 e 8+** | **Angular 17, 18, 19+** |
+| **`form-errors@3`** | **Zoneless** | **Ionic 7 e 8** | **Angular ^21.2.28 ou ^22.0.0** |
+| **`form-errors@2`** | **Versão anterior** | **Ionic 7 e 8** | **Angular 17, 18 e 19** |
 | **`form-errors@1.1.1`** ([branch `v1-legacy`](https://github.com/andershow09/form-errors/tree/v1-legacy)) | **Legado Universal** | **Ionic 2, 3, 4, 5 e 6** | **Angular 2 a 15** |
 
 ---
@@ -43,8 +44,14 @@
 ## 📦 Instalação
 
 ```bash
-npm install form-errors
+npm install form-errors@3
 ```
+
+### Migração da v2
+
+Atualize primeiro a aplicação para uma versão do Angular indicada na tabela e use RxJS 7.5 ou posterior da série 7. Se a aplicação usa Angular 17 a 19, mantenha `npm install form-errors@2`. Para a linha legada, use `npm install form-errors@legacy`.
+
+Os imports, os seletores e a configuração de mensagens da v2 continuam válidos. A v3 acompanha os eventos do controle, inclusive `markAsDirty()`, `markAsTouched()` e `reset()`. Em aplicações sem Zone.js, deixe a emissão de eventos habilitada para que a tela seja atualizada automaticamente. Se usar `emitEvent: false`, programe uma verificação da tela após a alteração.
 
 ---
 
@@ -264,7 +271,7 @@ const customMessages: ErrorMessages = {
 
 ## 🔄 Tabela de Migração da v1 (Legada)
 
-| Recurso | Versão Legada (`v1.x`) | Versão Moderna (`v2.x`) |
+| Recurso | Versão Legada (`v1.x`) | Versão Moderna (`v3.x`) |
 |---|---|---|
 | **Pacote npm** | `form-errors` | `form-errors` |
 | **Arquitetura** | `NgModule` (`FormErrorsModule`) | **100% Standalone** |

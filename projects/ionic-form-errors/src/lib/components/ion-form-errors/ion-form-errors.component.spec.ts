@@ -1,12 +1,14 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Component } from '@angular/core';
-import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, inject } from '@angular/core';
+import { FormControl, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
+import { Subject } from 'rxjs';
 import { IonFormErrorsComponent } from './ion-form-errors.component';
 import { provideIonFormErrors } from '../../providers/provide-ion-form-errors';
 
 @Component({
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [IonFormErrorsComponent, ReactiveFormsModule],
   template: `
     <ion-form-errors
@@ -16,6 +18,7 @@ import { provideIonFormErrors } from '../../providers/provide-ion-form-errors';
   `,
 })
 class TestHostComponent {
+  readonly changeDetector = inject(ChangeDetectorRef);
   control = new FormControl('', [Validators.required, Validators.email, Validators.minLength(3)]);
   messages: Record<string, string | ((p: Record<string, unknown>) => string)> = {
     required: 'Campo obrigatório',
@@ -144,13 +147,74 @@ describe('IonFormErrorsComponent', () => {
 
   it('should render nothing when control has no errors', () => {
     host.control = new FormControl('valid@email.com', [Validators.email]);
-    fixture.detectChanges(); // Re-bind the new control
+    host.changeDetector.markForCheck();
+    fixture.detectChanges();
     host.control.markAsDirty();
     host.control.updateValueAndValidity();
     fixture.detectChanges();
 
     const messages = fixture.nativeElement.querySelectorAll('.ion-form-errors__message');
     expect(messages.length).toBe(0);
+  });
+
+  it('updates for dirty and reset events without updateValueAndValidity', async () => {
+    host.control.markAsDirty();
+    await fixture.whenStable();
+    expect(fixture.nativeElement.querySelectorAll('.ion-form-errors__message').length).toBeGreaterThan(0);
+
+    host.control.reset();
+    await fixture.whenStable();
+    expect(fixture.nativeElement.querySelectorAll('.ion-form-errors__message').length).toBe(0);
+  });
+
+  it('subscribes to a replacement control and stops observing the previous control', async () => {
+    const previousControl = host.control;
+    const replacement = new FormControl('bad-address', Validators.email);
+    host.control = replacement;
+    host.changeDetector.markForCheck();
+    await fixture.whenStable();
+    replacement.markAsDirty();
+    await fixture.whenStable();
+    expect(fixture.nativeElement.querySelector('[role="alert"]')?.textContent).toContain('E-mail inválido');
+    previousControl.markAsDirty();
+    await fixture.whenStable();
+    expect(fixture.nativeElement.querySelector('[role="alert"]')?.textContent).toContain('E-mail inválido');
+  });
+
+  it('renders errors after async validation completes', async () => {
+    const result = new Subject<ValidationErrors | null>();
+    host.messages = { unavailable: 'Value unavailable' };
+    host.control.setAsyncValidators(() => result);
+    host.control.setValue('taken@example.com');
+    host.control.markAsDirty();
+    await fixture.whenStable();
+    expect(host.control.pending).toBe(true);
+    expect(fixture.nativeElement.querySelector('[role="alert"]')).toBeNull();
+
+    result.next({ unavailable: true });
+    result.complete();
+    await fixture.whenStable();
+
+    expect(fixture.nativeElement.querySelector('.ion-form-errors__text')?.textContent?.trim())
+      .toBe('Value unavailable');
+  });
+});
+
+describe('IonFormErrorsComponent touched strategy', () => {
+  it('updates after touched changes without updateValueAndValidity', async () => {
+    TestBed.resetTestingModule();
+    await TestBed.configureTestingModule({
+      imports: [TestHostComponent],
+      providers: [provideIonFormErrors({ displayStrategy: 'touched' })],
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(TestHostComponent);
+    fixture.detectChanges();
+    fixture.componentInstance.control.markAsTouched();
+    await fixture.whenStable();
+
+    expect(fixture.nativeElement.querySelectorAll('.ion-form-errors__message').length).toBeGreaterThan(0);
+    fixture.destroy();
   });
 });
 

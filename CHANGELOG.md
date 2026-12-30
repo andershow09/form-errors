@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased] - 3.0.0
+
+### Changed
+- **Breaking** — the library now targets Angular `^21.2.28 || ^22.0.0`, RxJS `^7.5.0` and Ionic Angular 7 or 8. Applications using Angular 17–19 can stay on `form-errors@2`.
+- Build with Angular 21 and TypeScript 5.9. Run the test suite without Zone.js.
+- React to form control events including touch, dirty state, reset and asynchronous validation in zoneless applications.
+
 ## [2.0.0] - 2026-09-30
 
 ### Added

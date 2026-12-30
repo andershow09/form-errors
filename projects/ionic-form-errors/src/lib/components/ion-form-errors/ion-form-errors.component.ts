@@ -1,6 +1,6 @@
 import {
+  ChangeDetectorRef,
   Component,
-  DestroyRef,
   DoCheck,
   inject,
   Input,
@@ -8,7 +8,6 @@ import {
   OnDestroy,
   SimpleChanges,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AbstractControl } from '@angular/forms';
 import { Subscription } from 'rxjs';
 import { ErrorMessages, ResolvedError } from '../../models/error-messages.interface';
@@ -104,8 +103,8 @@ import { resolveErrors } from '../../utils/error-mapper';
 })
 export class IonFormErrorsComponent implements OnChanges, DoCheck, OnDestroy {
   private readonly config: IonFormErrorsConfig = inject(ION_FORM_ERRORS_CONFIG);
-  private readonly destroyRef = inject(DestroyRef);
-  private statusSubscription: Subscription | null = null;
+  private readonly changeDetector = inject(ChangeDetectorRef);
+  private controlSubscription: Subscription | null = null;
 
   /** The form control to observe for validation errors. */
   @Input() control: AbstractControl | null = null;
@@ -132,7 +131,7 @@ export class IonFormErrorsComponent implements OnChanges, DoCheck, OnDestroy {
     if (changes['control']) {
       this.unsubscribe();
       if (this.control) {
-        this.subscribeToStatusChanges(this.control);
+        this.subscribeToControlEvents(this.control);
       }
     }
     this.updateState();
@@ -146,15 +145,16 @@ export class IonFormErrorsComponent implements OnChanges, DoCheck, OnDestroy {
     this.unsubscribe();
   }
 
-  private subscribeToStatusChanges(control: AbstractControl): void {
-    this.statusSubscription = control.statusChanges
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => this.updateState());
+  private subscribeToControlEvents(control: AbstractControl): void {
+    this.controlSubscription = control.events.subscribe(() => {
+      this.updateState();
+      this.changeDetector.markForCheck();
+    });
   }
 
   private unsubscribe(): void {
-    this.statusSubscription?.unsubscribe();
-    this.statusSubscription = null;
+    this.controlSubscription?.unsubscribe();
+    this.controlSubscription = null;
   }
 
   private updateState(): void {
