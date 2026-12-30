@@ -61,47 +61,53 @@ export class IonFormErrorsDirective implements OnInit, OnChanges, DoCheck, OnDes
     }
   }
 
-  private statusSubscription: Subscription | null = null;
+  private controlSubscription: Subscription | null = null;
+  private observedControl: AbstractControl | null = null;
+  private currentErrorText: string | null = null;
 
   ngOnInit(): void {
-    const control = this.resolveControl();
-    if (control) {
-      this.subscribeToStatusChanges(control);
-      this.updateErrorText(control);
-    }
+    this.refreshControl();
   }
 
   ngOnChanges(_changes: SimpleChanges): void {
-    const control = this.resolveControl();
-    if (control) {
-      if (!this.statusSubscription) {
-        this.subscribeToStatusChanges(control);
-      }
-      this.updateErrorText(control);
-    }
+    this.refreshControl();
   }
 
   ngDoCheck(): void {
-    const control = this.resolveControl();
-    if (control) {
-      this.updateErrorText(control);
-    }
+    // NgControl can replace its control without changing this directive's inputs.
+    // Keep this check as a fallback for silent updates and control replacement.
+    this.refreshControl();
   }
 
   ngOnDestroy(): void {
-    this.statusSubscription?.unsubscribe();
-    this.statusSubscription = null;
+    this.disconnectControl();
   }
 
   private resolveControl(): AbstractControl | null {
     return this.ngControl?.control ?? null;
   }
 
-  private subscribeToStatusChanges(control: AbstractControl): void {
-    this.statusSubscription?.unsubscribe();
-    this.statusSubscription = control.statusChanges.subscribe(() => {
+  private refreshControl(): void {
+    const control = this.resolveControl();
+    if (control !== this.observedControl) {
+      this.disconnectControl();
+      this.observedControl = control;
+      if (control) {
+        this.controlSubscription = control.events.subscribe(() => this.updateErrorText(control));
+      }
+    }
+
+    if (control) {
       this.updateErrorText(control);
-    });
+    } else {
+      this.setErrorText('');
+    }
+  }
+
+  private disconnectControl(): void {
+    this.controlSubscription?.unsubscribe();
+    this.controlSubscription = null;
+    this.observedControl = null;
   }
 
   private updateErrorText(control: AbstractControl): void {
@@ -124,6 +130,10 @@ export class IonFormErrorsDirective implements OnInit, OnChanges, DoCheck, OnDes
   }
 
   private setErrorText(text: string): void {
+    if (text === this.currentErrorText) {
+      return;
+    }
+    this.currentErrorText = text;
     const element = this.elementRef.nativeElement;
 
     // Ionic components expose `errorText` as a property on the custom element

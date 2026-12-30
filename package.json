@@ -1,6 +1,6 @@
 {
   "name": "form-errors",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "description": "A modern Angular library for displaying reactive form validation errors in Ionic applications. Supports Standalone components, Angular Signals, configurable error messages, and deep integration with Ionic UI.",
   "author": "Anderson Pereira <ander.ratm@gmail.com>",
   "license": "MIT",
@@ -29,28 +29,25 @@
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "lint": "eslint projects/ionic-form-errors/src --ext .ts",
-    "publish:v2": "npm run build && npm publish ./dist/form-errors",
-    "prepublishOnly": "npm run build"
+    "pack:check": "npm run build && npm pack ./dist/form-errors --dry-run"
   },
-  "private": false,
+  "private": true,
   "engines": {
     "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
   },
   "dependencies": {},
   "devDependencies": {
-    "@angular/common": "~19.2.0",
-    "@angular/compiler": "~19.2.0",
-    "@angular/compiler-cli": "~19.2.0",
-    "@angular/core": "~19.2.0",
-    "@angular/forms": "~19.2.0",
-    "@angular/platform-browser": "~19.2.0",
-    "@angular/platform-browser-dynamic": "~19.2.0",
+    "@angular/common": "~21.2.28",
+    "@angular/compiler": "~21.2.28",
+    "@angular/compiler-cli": "~21.2.28",
+    "@angular/core": "~21.2.28",
+    "@angular/forms": "~21.2.28",
+    "@angular/platform-browser": "~21.2.28",
     "@ionic/core": "^8.8.22",
-    "ng-packagr": "~19.2.0",
+    "ng-packagr": "~21.2.7",
     "rxjs": "~7.8.1",
     "tslib": "^2.3.0",
-    "typescript": "~5.5.0",
-    "zone.js": "~0.15.0",
+    "typescript": "~5.9.3",
     "@vitest/coverage-v8": "^5.1.2",
     "jsdom": "^31.3.0",
     "vitest": "^5.1.2"

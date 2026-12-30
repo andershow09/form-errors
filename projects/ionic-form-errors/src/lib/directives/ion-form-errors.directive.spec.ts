@@ -1,12 +1,14 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Component } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { FormControl, FormGroup, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
+import { Subject } from 'rxjs';
 import { IonFormErrorsDirective } from './ion-form-errors.directive';
 import { provideIonFormErrors } from '../providers/provide-ion-form-errors';
 
 @Component({
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ReactiveFormsModule, IonFormErrorsDirective],
   template: `
     <form [formGroup]="form">
@@ -107,5 +109,46 @@ describe('IonFormErrorsDirective', () => {
 
   it('should clean up subscription on destroy', () => {
     expect(() => fixture.destroy()).not.toThrow();
+  });
+
+  it('updates for dirty and reset state events without updateValueAndValidity', async () => {
+    host.form.controls.email.markAsDirty();
+    await fixture.whenStable();
+    expect(getInputElement().getAttribute('error-text')).toBe('Required field');
+
+    host.form.controls.email.reset();
+    await fixture.whenStable();
+    expect(getInputElement().getAttribute('error-text')).toBeNull();
+  });
+
+  it('disconnects the old control and observes a replacement control', async () => {
+    const previousControl = host.form.controls.email;
+    const replacement = new FormControl('', Validators.required);
+    host.form.setControl('email', replacement);
+    fixture.detectChanges();
+    replacement.markAsDirty();
+    await fixture.whenStable();
+    expect(getInputElement().getAttribute('error-text')).toBe('Required field');
+
+    replacement.reset('valid');
+    previousControl.markAsDirty();
+    await fixture.whenStable();
+    expect(getInputElement().getAttribute('error-text')).toBeNull();
+  });
+
+  it('shows the async validation message when validation completes', async () => {
+    const result = new Subject<ValidationErrors | null>();
+    host.form.controls.email.setAsyncValidators(() => result);
+    host.form.controls.email.setValue('taken@example.com');
+    host.form.controls.email.markAsDirty();
+    await fixture.whenStable();
+    expect(host.form.controls.email.pending).toBe(true);
+    expect(getInputElement().getAttribute('error-text')).toBeNull();
+
+    result.next({ unavailable: true });
+    result.complete();
+    await fixture.whenStable();
+
+    expect(getInputElement().getAttribute('error-text')).toBe('Validation error: unavailable');
   });
 });
