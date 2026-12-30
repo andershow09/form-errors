@@ -10,6 +10,7 @@ export default defineConfig({
     ],
     coverage: {
       provider: 'v8',
+      reportsDirectory: '.artifacts/tests/coverage',
       reporter: ['text', 'text-summary', 'lcov', 'html'],
       include: [
         'projects/ionic-form-errors/src/lib/**/*.ts',
