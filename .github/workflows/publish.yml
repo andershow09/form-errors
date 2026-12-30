@@ -1,0 +1,72 @@
+name: Publish npm package
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: form-errors-npm-publish
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: ${{ github.repository == 'andershow09/form-errors' && !github.event.release.prerelease }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22.x
+          cache: npm
+      - run: npm ci --no-audit
+      - run: node --test scripts/verify-release.test.mjs
+      - run: npm run test:coverage
+      - run: npm run build
+      - run: npm audit --audit-level=critical
+      - name: Validate release and registry state
+        run: node scripts/verify-release.mjs
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+      - name: Pack built library
+        run: mkdir -p release-tarball && npm pack ./dist/form-errors --ignore-scripts --pack-destination release-tarball
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-tarball
+          path: release-tarball/*.tgz
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-tarball
+          path: release-tarball
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.x
+      - name: Install npm with trusted publishing support
+        run: npm install --global --ignore-scripts --no-audit --no-fund npm@11.21.3
+      - name: Publish validated tarball
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          tarball="./release-tarball/form-errors-${RELEASE_TAG#v}.tgz"
+          test -f "$tarball"
+          npm publish "$tarball" --ignore-scripts --access public --tag latest --provenance

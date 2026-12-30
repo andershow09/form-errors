@@ -22,6 +22,7 @@ jobs:
           node-version: 22.x
           cache: npm
       - run: npm ci --no-audit
+      - run: node --test scripts/verify-release.test.mjs
       - run: npm run test:coverage
       - run: npm run build
       - run: npm audit --audit-level=critical
